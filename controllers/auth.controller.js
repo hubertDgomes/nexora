@@ -114,9 +114,40 @@ const googleLoginController = async (req, res) => {
     res.status(401).json({ message: "Invalid Google token" });
   }
 };
+
+const logoutController = async (req, res) => {
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    path: "/",
+  });
+  return res.status(200).json({ message: "Logout Successfully!" });
+};
+
+const getMe = async (req, res) => {
+  const checkUser = await con.query(
+    `SELECT id,
+     username,
+     email,
+     google_id,
+     display_name,
+     bio,
+     avatar_url,
+     is_verified,
+     is_private,
+     created_at,
+     updated_at FROM users WHERE id = $1`,
+    [req.user.id],
+  );
+  return res.status(200).json(checkUser.rows[0]);
+};
+
 export default {
   getData,
   signUpController,
   loginController,
   googleLoginController,
+  logoutController,
+  getMe,
 };
