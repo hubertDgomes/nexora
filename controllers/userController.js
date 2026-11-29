@@ -79,7 +79,9 @@ const followUser = async (req, res) => {
       .json({ message: "User followed", follow: addFollower.rows[0] });
   } catch (err) {
     console.log(err);
-    return res.status(500).json({ message: "That person already follower that person" });
+    return res
+      .status(500)
+      .json({ message: "That person already follower that person" });
   }
 };
 
@@ -90,7 +92,7 @@ const unfollowUser = async (req, res) => {
       `delete from follows where follower_id = $1 and following_id = $2 returning * `,
       [req.user.id, id],
     );
-    return res.status(200).json({message : "Unfollowed successfully"})
+    return res.status(200).json({ message: "Unfollowed successfully" });
   } catch (err) {
     console.log(err);
     return res.status(500).json({ message: "Internal Server Error" });
@@ -104,7 +106,64 @@ const isFollowing = async (req, res) => {
       `select * from follow where follower_id = $1 AND following_id = $1`,
       [req.user.id, id],
     );
-    return checkIfFollows.rowCount > 0;
+    return res.status(200).json({ isFollowing: checkIfFollows.rowCount > 0 });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+const getFollowers = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const followers = await con.query(
+      `select u.id, u.username, u.avatar_url from users u
+       join follows f on u.id = f.follower_id
+       where f.following_id = $1
+        ORDER BY f.created_at DESC`,
+      [id],
+    );
+    res.json(followers.rows);
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+const getFollowing = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const following = await con.query(
+      `select u.id, u.username, u.avatar_url from users u
+       join follows f on u.id = f.following_id
+         where f.follower_id = $1
+        ORDER BY f.created_at DESC`,
+      [id],
+    );
+    res.json(following.rows);
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+const getFollowCounts = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const followersCount = await con.query(
+      `select count(*) as count from follows where following_id = $1`,
+      [id]
+    );
+
+    const followingCount = await con.query(
+      `select count(*) as count from follows where follower_id = $1`,
+      [id]
+    );
+
+    res.json({
+      followers: parseInt(followersCount.rows[0].count),
+      following: parseInt(followingCount.rows[0].count)
+    });
   } catch (err) {
     console.log(err);
     return res.status(500).json({ message: "Internal Server Error" });
@@ -118,4 +177,7 @@ export default {
   followUser,
   unfollowUser,
   isFollowing,
+  getFollowers,
+  getFollowing,
+  getFollowCounts
 };
