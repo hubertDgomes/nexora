@@ -1,0 +1,84 @@
+import { con } from "../config/dbConnector.js";
+
+const getUserById = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const user = await con.query(
+      `SELECT id, username, email, google_id, display_name, bio,
+            avatar_url, is_verified, is_private, created_at, updated_at FROM users WHERE id = $1`,
+      [id],
+    );
+    if (user.rows.length === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    res.json(user.rows[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+const updateUser = async (req, res) => {
+  const { id } = req.params;
+  const { username, email, display_name, bio, avatar_url, is_private } = req.body;
+  try {
+    const updatedUser = await con.query(
+      `UPDATE users
+       SET username = COALESCE($1, username),
+           display_name = COALESCE($2, display_name),
+           bio = COALESCE($3, bio),
+           avatar_url = COALESCE($4, avatar_url),
+           is_private = COALESCE($5, is_private),
+           updated_at = NOW()
+       WHERE id = $6
+       RETURNING *`,
+      [username, display_name, bio, avatar_url, is_private, id]
+    );
+
+    if (updatedUser.rows.length === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.json(updatedUser.rows[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+const deleteUser = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const deletedUser = await con.query(
+      `DELETE FROM users WHERE id = $1 RETURNING *`,
+      [id]
+    );
+
+    if (deletedUser.rows.length === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.json({ message: "User deleted successfully" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+const followUser  = async (req ,res) => {
+    const {id} = req.params
+    try{
+        const addFollower = await con.query(`insert into follows (follower_id , following_id) vlaues($1 , $2) returning * `,[req.user.id , id])
+    }
+    catch(err){
+        console.log(err)
+        return res.status(500).json({message : "Internal Server Error"})
+    }
+}
+
+export default {
+  getUserById,
+  updateUser,
+  deleteUser,
+  followUser
+};
