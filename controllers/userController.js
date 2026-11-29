@@ -1,4 +1,5 @@
 import { con } from "../config/dbConnector.js";
+import imageUpload from "../middleware/cloudinaryMiddleware.js";
 
 const getUserById = async (req, res) => {
   const { id } = req.params;
@@ -20,8 +21,12 @@ const getUserById = async (req, res) => {
 
 const updateUser = async (req, res) => {
   const { id } = req.params;
-  const { username, email, display_name, bio, avatar_url, is_private } =
+  const { username, display_name, bio, is_private } =
     req.body;
+
+     const imgPath = req.file.path
+    const imgUrl = await imageUpload(imgPath)
+
   try {
     const updatedUser = await con.query(
       `UPDATE users
@@ -33,7 +38,7 @@ const updateUser = async (req, res) => {
            updated_at = NOW()
        WHERE id = $6
        RETURNING *`,
-      [username, display_name, bio, avatar_url, is_private, id],
+      [username, display_name, bio, imgUrl.secure_url, is_private, id],
     );
 
     if (updatedUser.rows.length === 0) {

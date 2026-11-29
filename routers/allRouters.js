@@ -3,6 +3,21 @@ const router = express.Router();
 import data from "../controllers/auth.controller.js";
 import users from "../controllers/userController.js";
 import authUser from "../middleware/authMiddleware.js";
+import multer from "multer";
+
+
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, "uploads/");
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    cb(null, file.fieldname + "-" + uniqueSuffix);
+  },
+});
+
+const upload = multer({ storage });
 
 router.get("/getdata", data.getData);
 router.post("/signup", data.signUpController);
@@ -12,7 +27,7 @@ router.post("/logout", data.logoutController);
 router.get("/me", authUser, data.getMe);
 
 router.get("/user/:id", users.getUserById);
-router.put("/useredit/:id", authUser, users.updateUser);
+router.put("/useredit/:id", authUser, upload.single("avatar_url"), users.updateUser);
 router.delete("/userdelete/:id", authUser, users.deleteUser);
 router.post("/follow/:id", authUser, users.followUser);
 router.delete("/unfollow/:id", authUser, users.unfollowUser);
@@ -20,6 +35,9 @@ router.get("/isfollowing/:id", authUser, users.isFollowing);
 router.get("/followers/:id", authUser, users.getFollowers);
 router.get("/following/:id", authUser, users.getFollowing);
 router.get("/followcounts/:id", authUser, users.getFollowCounts);
+
+
+
 
 
 export default router;
