@@ -20,7 +20,8 @@ const getUserById = async (req, res) => {
 
 const updateUser = async (req, res) => {
   const { id } = req.params;
-  const { username, email, display_name, bio, avatar_url, is_private } = req.body;
+  const { username, email, display_name, bio, avatar_url, is_private } =
+    req.body;
   try {
     const updatedUser = await con.query(
       `UPDATE users
@@ -32,7 +33,7 @@ const updateUser = async (req, res) => {
            updated_at = NOW()
        WHERE id = $6
        RETURNING *`,
-      [username, display_name, bio, avatar_url, is_private, id]
+      [username, display_name, bio, avatar_url, is_private, id],
     );
 
     if (updatedUser.rows.length === 0) {
@@ -51,7 +52,7 @@ const deleteUser = async (req, res) => {
   try {
     const deletedUser = await con.query(
       `DELETE FROM users WHERE id = $1 RETURNING *`,
-      [id]
+      [id],
     );
 
     if (deletedUser.rows.length === 0) {
@@ -65,20 +66,56 @@ const deleteUser = async (req, res) => {
   }
 };
 
-const followUser  = async (req ,res) => {
-    const {id} = req.params
-    try{
-        const addFollower = await con.query(`insert into follows (follower_id , following_id) vlaues($1 , $2) returning * `,[req.user.id , id])
-    }
-    catch(err){
-        console.log(err)
-        return res.status(500).json({message : "Internal Server Error"})
-    }
-}
+const followUser = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const addFollower = await con.query(
+      `insert into follows (follower_id , following_id) values($1 , $2) returning * `,
+      [req.user.id, id],
+    );
+
+    return res
+      .status(201)
+      .json({ message: "User followed", follow: addFollower.rows[0] });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: "That person already follower that person" });
+  }
+};
+
+const unfollowUser = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const removeFollower = await con.query(
+      `delete from follows where follower_id = $1 and following_id = $2 returning * `,
+      [req.user.id, id],
+    );
+    return res.status(200).json({message : "Unfollowed successfully"})
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+const isFollowing = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const checkIfFollows = await con.query(
+      `select * from follow where follower_id = $1 AND following_id = $1`,
+      [req.user.id, id],
+    );
+    return checkIfFollows.rowCount > 0;
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
 
 export default {
   getUserById,
   updateUser,
   deleteUser,
-  followUser
+  followUser,
+  unfollowUser,
+  isFollowing,
 };

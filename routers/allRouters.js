@@ -15,7 +15,7 @@ router.get("/user/:id", users.getUserById);
 router.put("/useredit/:id", authUser, users.updateUser);
 router.delete("/userdelete/:id", authUser, users.deleteUser);
 router.post("/follow/:id", authUser, users.followUser);
-
+router.delete("/unfollow/:id", authUser, users.unfollowUser);
 
 
 export default router;

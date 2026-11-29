@@ -22,7 +22,7 @@ const signUpController = async (req, res) => {
 
   try {
     const result = await con.query(
-      "INSERT INTO users (email, password_hash, username,) VALUES ($1, $2, $3, $4) RETURNING *",
+      "INSERT INTO users (email, password_hash, username) VALUES ($1, $2, $3) RETURNING *",
       [email, hashedPassword, username],
     );
     res.status(201).json(result.rows[0]);
