@@ -8,8 +8,10 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-const imageUpload = async (filename) => {
-  const result = await cloudinary.uploader.upload(filename);
+const imageUpload = async (filename, type = 'image') => {
+  const result = await cloudinary.uploader.upload(filename,{
+    resource_type : type
+  });
   await fs.unlink(filename);
   return result;
 };

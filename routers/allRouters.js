@@ -3,6 +3,7 @@ const router = express.Router();
 import data from "../controllers/auth.controller.js";
 import users from "../controllers/userController.js";
 import authUser from "../middleware/authMiddleware.js";
+import post from "../controllers/postController.js"
 import multer from "multer";
 
 
@@ -35,6 +36,9 @@ router.get("/isfollowing/:id", authUser, users.isFollowing);
 router.get("/followers/:id", authUser, users.getFollowers);
 router.get("/following/:id", authUser, users.getFollowing);
 router.get("/followcounts/:id", authUser, users.getFollowCounts);
+
+
+router.post("/uploadPost", authUser , upload.array("media",10), post.createPost)
 
 
 
