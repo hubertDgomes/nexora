@@ -39,8 +39,12 @@ router.get("/followcounts/:id", authUser, users.getFollowCounts);
 
 
 router.post("/uploadPost", authUser , upload.array("media",10), post.createPost)
-
-
+router.get("/getpostbyid/:id", authUser, post.getPostById)
+router.get("/getpostbyuser/:id", authUser, post.getPostsByUser)
+router.delete("/deletepost/:id", authUser, post.deletePost)
+router.post("/savepost/:id", authUser, post.savePost)
+router.delete("/unsavepost/:id", authUser, post.unsavePost)
+router.get("/getsavedposts", authUser, post.getSavedPosts)
 
 
 
