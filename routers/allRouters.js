@@ -4,6 +4,7 @@ import data from "../controllers/auth.controller.js";
 import users from "../controllers/userController.js";
 import authUser from "../middleware/authMiddleware.js";
 import post from "../controllers/postController.js"
+import comment from "../controllers/comment.controller.js"
 import multer from "multer";
 
 
@@ -27,6 +28,7 @@ router.post("/googlelogin", data.googleLoginController);
 router.post("/logout", data.logoutController);
 router.get("/me", authUser, data.getMe);
 
+
 router.get("/user/:id", users.getUserById);
 router.put("/useredit/:id", authUser, upload.single("avatar_url"), users.updateUser);
 router.delete("/userdelete/:id", authUser, users.deleteUser);
@@ -45,6 +47,11 @@ router.delete("/deletepost/:id", authUser, post.deletePost)
 router.post("/savepost/:id", authUser, post.savePost)
 router.delete("/unsavepost/:id", authUser, post.unsavePost)
 router.get("/getsavedposts", authUser, post.getSavedPosts)
+
+router.post("/createcomment/:id", authUser, comment.createComment)
+router.get("/getcomments/:id", authUser, comment.getCommentsByPost)
+router.delete("/deletecomment/:id", authUser, comment.deleteComment)
+
 
 
 
